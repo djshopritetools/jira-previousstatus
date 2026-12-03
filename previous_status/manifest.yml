@@ -1,0 +1,32 @@
+
+modules:
+  jira:workflowCondition:
+    - key: previous-status-condition
+      expression: >
+        issue.properties['psm.previousStatus'] != null
+      name: Previous Status Manager
+      description: Requires a recorded previous status.
+
+  trigger:
+    - key: previous-status-failed-expression-trigger
+      function: listen
+      events:
+        - avi:jira:failed:expression
+
+  function:
+    - key: listen
+      handler: index.listen
+
+permissions:
+  scopes:
+    - manage:jira-configuration
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/a8532ab0-5c74-449a-9eab-7c843581dea5
+  compatibility:
+    jira:
+      required: true
