@@ -7,6 +7,18 @@ modules:
       name: Previous Status Manager
       description: Requires a recorded previous status.
 
+    - key: psm-history-test-condition
+      expression: >
+        let changes = issue.changelogs
+          .filter(c => c.items.some(i => i.fieldId == 'status'));
+        changes.length > 0 &&
+        changes[0].items.some(
+          i => i.fieldId == 'status' &&
+          i.fromString == 'In Progress'
+        )
+      name: PSM - Status History Test
+      description: Tests retrieval of the immediately previous status.
+
   trigger:
     - key: previous-status-failed-expression-trigger
       function: listen
