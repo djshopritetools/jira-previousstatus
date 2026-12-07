@@ -9,7 +9,10 @@ modules:
 
     - key: psm-history-test-condition
       expression: >
-        let restricted = ['10066', '10067'];
+        let restricted =
+          config != null && config['restrictedStatusIds'] != null
+          ? config['restrictedStatusIds']
+          : ['10066', '10067'];
         let current = '' + issue.status.id;
         let destination = '' + transition.to.id;
         let changes = issue.changelogs
