@@ -13,6 +13,8 @@ modules:
           config != null && config['restrictedStatusIds'] != null
           ? config['restrictedStatusIds']
           : ['10066', '10067'];
+        let returnOnly =
+          config != null && config['returnOnly'] == true;
         let current = '' + issue.status.id;
         let destination = '' + transition.to.id;
         let changes = issue.changelogs
@@ -22,12 +24,13 @@ modules:
         let eligible = changes.filter(
           i => !restricted.includes('' + i.from)
         );
-        !restricted.includes(current) ||
+        (!returnOnly && !restricted.includes(current)) ||
+        (restricted.includes(current) && (
         restricted.includes(destination) ||
         (
           eligible.length > 0 &&
           ('' + eligible[0].from) == destination
-        )
+        )))
       name: PSM - Status History Test
       description: Enforces return to the most recent non-restricted status using status IDs.
 
