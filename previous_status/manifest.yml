@@ -9,15 +9,18 @@ modules:
 
     - key: psm-history-test-condition
       expression: >
+        let restricted = ['On Hold', 'Canceled'];
         let changes = issue.changelogs
-          .filter(c => c.items.some(i => i.fieldId == 'status'));
-        changes.length > 0 &&
-        changes[0].items.some(
-          i => i.fieldId == 'status' &&
-          i.fromString == 'In Progress'
-        )
+          .map(c => c.items)
+          .flatten()
+          .filter(i => i.fieldId == 'status');
+        let eligible = changes.filter(
+          i => !restricted.includes(i.fromString)
+        );
+        eligible.length > 0 &&
+        eligible[0].fromString == 'In Progress'
       name: PSM - Status History Test
-      description: Tests retrieval of the immediately previous status.
+      description: Tests retrieval of the most recent non-restricted status.
 
   trigger:
     - key: previous-status-failed-expression-trigger
